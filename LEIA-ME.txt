@@ -1,0 +1,17 @@
+NewEra — Central de Ferramentas (Biblioteca Irmãos Guimarães · DETRAN/PA)
+
+COMO USAR
+  Abra o arquivo index.html no navegador (Chrome, Edge ou Firefox). Precisa de internet
+  para carregar ícones, fonte e as bibliotecas de PDF.
+
+ESTRUTURA
+  index.html        tela única com menu lateral e as 3 ferramentas
+  css/app.css       estilo único (tema claro e escuro)
+  js/app.js         menu, tema, relógio e avisos
+  js/criador.js     Documento A4 (recortes)
+  js/relatorio.js   Relatório Diário
+  js/sumarios.js    Sumário de Portarias
+
+IMAGENS OPCIONAIS (se existirem, são usadas automaticamente)
+  assets/logo.png, assets/favicon.png       logotipo e ícone da aba (já incluídos)
+  assets/gif1.jpg ... gif4.jpg/.gif    imagens da janela de sucesso dos Sumários

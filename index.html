@@ -3,249 +3,415 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pensem sobre suas ações</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- FontAwesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- jsPDF for PDF export -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <!-- PDF.js for rendering PDF documents -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <meta name="theme-color" content="#08467c">
+  <title>NewEra ·</title>
+
   <script>
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    try {
+      var t = localStorage.getItem('newera_theme');
+      if (t === 'dark' || (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
   </script>
 
-  <script src="script.js" defer></script>
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/logo.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/app.css">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  </script>
 </head>
-<body class="bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-sans antialiased h-screen flex flex-col overflow-hidden">
+<body>
 
-  <!-- Header -->
-  <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 flex items-center justify-between shrink-0 z-20 shadow-sm" role="banner">
-    <div class="flex items-center space-x-3">
-      <div class="bg-brand-600 text-white p-2.5 rounded-xl shadow" aria-hidden="true">
-        <i class="fa-solid fa-file-pdf text-xl"></i>
-      </div>
-      <div>
-        <h1 class="font-bold text-base sm:text-lg leading-tight">Melhorem</h1>
-        <p class="text-xs text-slate-500 dark:text-slate-400">como pessoa</p>
-      </div>
-    </div>
+  <!-- ===================== CABEÇALHO ===================== -->
+  <header class="topbar">
+    <button type="button" class="icon-btn" id="navToggle" aria-label="Abrir menu" aria-expanded="false">
+      <i class="fa-solid fa-bars"></i>
+    </button>
 
-    <!-- Global Controls -->
-    <div class="flex items-center space-x-2 sm:space-x-3">
-      <button id="themeToggle" class="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition" aria-label="Alternar tema" title="Alternar tema">
-        <i class="fa-solid fa-moon dark:hidden text-sm"></i>
-        <i class="fa-solid fa-sun hidden dark:inline text-sm"></i>
-      </button>
+    <a class="brand" href="#inicio" aria-label="NewEra — ir para o início">
+      <span class="brand-logo">
+        <img src="assets/logo.png" alt="" onerror="this.remove();">
+        <i class="fa-solid fa-book-open-reader" aria-hidden="true"></i>
+      </span>
+      <span class="brand-text">
+        <strong>NewEra</strong>
+        <span>Programa criado por ESTAGIARIOS de Biblioteconomia</span>
+      </span>
+    </a>
 
-      <button id="btnClearAll" class="px-3.5 py-2 text-xs font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition border border-rose-200 dark:border-rose-900 flex items-center shadow-sm">
-        <i class="fa-solid fa-trash-can mr-1.5" aria-hidden="true"></i> Limpar Tudo
-      </button>
+    <div class="topbar-spacer"></div>
+    <div class="clock" id="liveClock"><i class="fa-regular fa-calendar-days"></i> <span></span></div>
 
-      <button id="btnExportPDF" class="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow transition flex items-center space-x-2" aria-label="Baixar documento PDF pronto">
-        <i class="fa-solid fa-file-arrow-down text-sm" aria-hidden="true"></i>
-        <span>BAIXAR PDF PRONTO</span>
-      </button>
-    </div>
+    <button type="button" class="icon-btn" id="themeToggle" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro">
+      <i class="fa-solid fa-moon theme-icon-moon"></i>
+      <i class="fa-solid fa-sun theme-icon-sun"></i>
+    </button>
   </header>
 
-  <!-- Main Content Layout -->
-  <div class="flex flex-1 overflow-hidden" role="main">
+  <div class="shell">
 
-    <!-- Left Sidebar: Source Images & Crop Tools -->
-    <aside id="leftSidebar" class="bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 flex flex-col shrink-0 z-10" style="width: 400px; min-width: 280px; max-width: 800px;" aria-label="Painel de arquivos">
-      
-      <!-- Upload Section -->
-      <div class="p-4 border-b border-slate-200 dark:border-slate-700 shrink-0 bg-slate-50/50 dark:bg-slate-800/50">
-        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">Passo 1: Enviar Arquivo (PDF ou Imagem)</label>
-        <div id="dropZone" class="border-2 border-dashed border-brand-400 dark:border-brand-600 rounded-xl p-4 text-center bg-white dark:bg-slate-800 hover:bg-brand-50/50 transition cursor-pointer relative shadow-sm" tabindex="0" role="button">
-          <input type="file" id="fileInput" multiple accept="image/*,application/pdf" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
-          <i class="fa-solid fa-cloud-arrow-up text-2xl text-brand-600 dark:text-brand-400 mb-1" aria-hidden="true"></i>
-          <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">Clique aqui ou arraste o arquivo</p>
-          <p class="text-[10px] text-slate-400 mt-0.5">Suporta PDF e Imagens</p>
-        </div>
-      </div>
+    <!-- ===================== MENU LATERAL ===================== -->
+    <nav class="sidenav" id="sidenav" aria-label="Ferramentas">
+      <div class="nav-label">Menu</div>
 
-      <!-- Image / PDF Selector Dropdown & Page Navigation -->
-      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 flex flex-col space-y-2 bg-white dark:bg-slate-800 shrink-0">
-        <div class="flex items-center justify-between">
-          <div class="flex-1 mr-2">
-            <select id="sourceImageSelect" class="w-full text-xs font-medium bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none truncate">
-              <option value="">Nenhum arquivo carregado</option>
-            </select>
+      <a class="nav-item" href="#inicio" data-nav="inicio" title="Início">
+        <span class="nav-ico"><i class="fa-solid fa-house"></i></span>
+        <span><b>Início</b><small>Escolha uma ferramenta</small></span>
+      </a>
+
+      <div class="nav-label">Ferramentas</div>
+
+      <a class="nav-item" href="#criador" data-nav="criador" title="Documento A4">
+        <span class="nav-ico"><i class="fa-solid fa-scissors"></i></span>
+        <span><b>Documento A4</b><small>Recortar e montar PDF</small></span>
+      </a>
+      <a class="nav-item" href="#relatorio" data-nav="relatorio" title="Relatório Diário">
+        <span class="nav-ico"><i class="fa-solid fa-clipboard-list"></i></span>
+        <span><b>Relatório Diário</b><small>Fichas do mês em PDF</small></span>
+      </a>
+      <a class="nav-item" href="#sumarios" data-nav="sumarios" title="Sumário de Portarias">
+        <span class="nav-ico"><i class="fa-solid fa-list-ol"></i></span>
+        <span><b>Sumário de Portarias</b><small>Lista mensal em PDF</small></span>
+      </a>
+
+      <div class="nav-foot">"Sua soberba foi lançada na sepultura,
+        junto com o som das suas liras;
+        sua cama é de larvas,
+        sua coberta, de vermes." Isaías 14:11.</div>
+    </nav>
+
+    <!-- ===================== ÁREA DE TRABALHO ===================== -->
+    <main class="workspace" id="workspace">
+
+      <!-- ---------- INÍCIO ---------- -->
+      <section class="view" id="view-inicio" data-title="Início">
+        <div class="page">
+          <div class="hero">
+            <h2>Bem-vindo(a)!</h2>
+            <p>Três ferramentas da biblioteca reunidas num só lugar. Escolha o que deseja fazer.</p>
           </div>
-          <div class="flex items-center space-x-1 text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 p-1 rounded-lg border border-slate-200 dark:border-slate-600">
-            <button id="btnZoomOutSource" class="p-1.5 hover:bg-white dark:hover:bg-slate-600 rounded text-xs transition" title="Reduzir zoom"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
-            <span id="sourceZoomLabel" class="text-[11px] font-mono min-w-[35px] text-center font-bold">150%</span>
-            <button id="btnZoomInSource" class="p-1.5 hover:bg-white dark:hover:bg-slate-600 rounded text-xs transition" title="Aumentar zoom"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+
+          <div class="tool-grid">
+            <a class="tool-card" href="#criador">
+              <span class="tc-ico"><i class="fa-solid fa-scissors"></i></span>
+              <h3>Documento A4</h3>
+              <p>Envie imagens ou PDFs, recorte os trechos que importam e monte um documento único, pronto para baixar.</p>
+              <span class="tc-go">Abrir <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+            <a class="tool-card" href="#relatorio">
+              <span class="tc-ico"><i class="fa-solid fa-clipboard-list"></i></span>
+              <h3>Relatório Diário</h3>
+              <p>Escolha o mês e o ano e gere as fichas de atividades dos dias úteis, duas por página, com capa.</p>
+              <span class="tc-go">Abrir <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+            <a class="tool-card" href="#sumarios">
+              <span class="tc-ico"><i class="fa-solid fa-list-ol"></i></span>
+              <h3>Sumário de Portarias</h3>
+              <p>Cadastre as portarias do mês, confira a lista e gere o sumário em PDF.</p>
+              <span class="tc-go">Abrir <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+          </div>
+
+          <div class="card" style="margin-top:1.5rem">
+            <h3><i class="fa-solid fa-circle-question" style="color:var(--brand)"></i> Como funciona</h3>
+            <div class="steps" style="margin-top:0">
+              <div class="step"><span class="step-num">1</span><div><b>Escolha a ferramenta</b><br>No menu à esquerda ou nos cartões acima.</div></div>
+              <div class="step"><span class="step-num">2</span><div><b>Preencha ou envie</b><br>Siga os passos numerados em cada tela.</div></div>
+              <div class="step"><span class="step-num">3</span><div><b>Baixe o PDF</b><br>O botão verde "Baixar PDF" fica sempre à vista.</div></div>
+            </div>
+            <p style="margin-top:1rem;color:var(--ink-soft)"><i class="fa-solid fa-floppy-disk"></i> Seu trabalho fica salvo neste navegador, mesmo se você fechar a página.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- DOCUMENTO A4 ---------- -->
+      <section class="view view-flush" id="view-criador" data-title="Documento A4" hidden>
+        <div class="crt-toolbar">
+          <div class="group">
+            <strong><i class="fa-solid fa-scissors" style="color:var(--brand)"></i> Documento A4</strong>
+          </div>
+          <div class="group">
+            <button type="button" class="btn btn-danger btn-sm" id="btnClearAll"><i class="fa-solid fa-trash-can"></i> Limpar tudo</button>
+            <button type="button" class="btn btn-ok" id="btnExportPDF"><i class="fa-solid fa-file-pdf"></i> Baixar PDF</button>
           </div>
         </div>
 
-        <!-- PDF Page Selector Controls -->
-        <div id="pdfPageNav" class="hidden flex items-center justify-between bg-brand-50 dark:bg-slate-700/80 px-3 py-2 rounded-lg border border-brand-200 dark:border-slate-600">
-          <span class="text-xs font-bold text-brand-800 dark:text-brand-300 flex items-center">
-            <i class="fa-solid fa-book-open mr-2" aria-hidden="true"></i>Página do PDF:
-          </span>
-          <div class="flex items-center space-x-1.5">
-            <button id="btnPrevPdfPage" class="px-2.5 py-1 bg-white dark:bg-slate-600 hover:bg-brand-100 rounded text-xs font-bold border border-slate-200 dark:border-slate-500 transition shadow-sm">
-              <i class="fa-solid fa-chevron-left"></i>
-            </button>
-            
-            <div class="flex items-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded px-1.5 py-0.5">
-              <input type="number" id="pdfPageInput" min="1" value="1" class="w-10 text-xs font-mono text-center bg-transparent outline-none font-bold text-brand-700 dark:text-brand-300">
-              <span class="text-xs font-mono text-slate-400 select-none mx-1">/ <span id="pdfTotalPagesLabel">1</span></span>
+        <div class="crt-main">
+
+          <!-- Painel esquerdo: enviar e recortar -->
+          <aside class="crt-left" id="leftSidebar">
+            <div class="crt-block">
+              <div class="step-title"><span class="step-num">1</span> Enviar arquivo</div>
+              <div class="dropzone" id="dropZone">
+                <input type="file" id="fileInput" accept="image/*,application/pdf" multiple aria-label="Escolher arquivos de imagem ou PDF">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <b>Clique aqui ou arraste arquivos</b>
+                <small>Imagens ou PDF</small>
+              </div>
+
+              <div class="field" style="margin-top:.8rem">
+                <label for="sourceImageSelect">Arquivo em uso</label>
+                <select id="sourceImageSelect" class="select">
+                  <option value="">Nenhum arquivo carregado</option>
+                </select>
+              </div>
+
+              <div class="pdf-nav hidden" id="pdfPageNav">
+                <span>Página do PDF</span>
+                <div class="ctl">
+                  <button type="button" class="mini" id="btnPrevPdfPage" aria-label="Página anterior"><i class="fa-solid fa-chevron-left"></i></button>
+                  <input type="number" id="pdfPageInput" value="1" min="1" aria-label="Número da página">
+                  <span>de <b id="pdfTotalPagesLabel">1</b></span>
+                  <button type="button" class="mini" id="btnNextPdfPage" aria-label="Próxima página"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+              </div>
             </div>
 
-            <button id="btnNextPdfPage" class="px-2.5 py-1 bg-white dark:bg-slate-600 hover:bg-brand-100 rounded text-xs font-bold border border-slate-200 dark:border-slate-500 transition shadow-sm">
-              <i class="fa-solid fa-chevron-right"></i>
-            </button>
+            <div class="crt-block" style="padding-bottom:.6rem">
+              <div class="row-between">
+                <div class="step-title" style="margin:0"><span class="step-num">2</span> Marque o trecho</div>
+                <div class="stepper" role="group" aria-label="Ampliar ou reduzir o arquivo">
+                  <button type="button" id="btnZoomOutSource" aria-label="Diminuir"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                  <span class="val" id="sourceZoomLabel">100%</span>
+                  <button type="button" id="btnZoomInSource" aria-label="Aumentar"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="crop-viewport" id="cropViewportContainer">
+              <div class="crop-empty" id="cropEmptyState">
+                <i class="fa-solid fa-hand-pointer"></i>
+                <b>Nenhum arquivo aberto</b>
+                <span>Envie um arquivo no passo 1 para começar a recortar.</span>
+              </div>
+              <div class="crop-wrapper" id="cropWrapper">
+                <img id="sourceImage" alt="Arquivo para recorte" style="display:none">
+                <div class="crop-selection-box hidden" id="cropOverlay"></div>
+              </div>
+            </div>
+
+            <div class="crop-actions">
+              <span class="pill dim-pill" id="selectionDimensions">Arraste sobre a imagem para marcar</span>
+              <div class="btns">
+                <button type="button" class="btn btn-warn" id="btnSetHeader" disabled><i class="fa-solid fa-heading"></i> Usar como cabeçalho</button>
+                <button type="button" class="btn btn-primary" id="btnAddSnippet" disabled><i class="fa-solid fa-plus"></i> Adicionar recorte</button>
+              </div>
+            </div>
+          </aside>
+
+          <div class="resizer" id="leftResizer" title="Arraste para mudar a largura"><i class="fa-solid fa-grip-lines-vertical"></i></div>
+
+          <!-- Centro: prévia do documento -->
+          <section class="crt-center">
+            <div class="crt-center-bar">
+              <div class="row-between" style="gap:1rem;flex-wrap:wrap">
+                <div class="step-title" style="margin:0"><span class="step-num">3</span> Confira o documento</div>
+                <div class="segmented" role="group" aria-label="Número de colunas">
+                  <button type="button" id="btnCols1" class="active" aria-pressed="true"><i class="fa-solid fa-square"></i> 1 coluna</button>
+                  <button type="button" id="btnCols2" aria-pressed="false"><i class="fa-solid fa-table-columns"></i> 2 colunas</button>
+                </div>
+              </div>
+              <div class="group" style="display:flex;gap:.6rem;align-items:center">
+                <div class="stepper" role="group" aria-label="Zoom da prévia">
+                  <button type="button" id="btnCanvasZoomOut" aria-label="Diminuir"><i class="fa-solid fa-minus"></i></button>
+                  <span class="val" id="canvasZoomLabel">100%</span>
+                  <button type="button" id="btnCanvasZoomIn" aria-label="Aumentar"><i class="fa-solid fa-plus"></i></button>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm hidden" id="btnShowRightSidebar"><i class="fa-solid fa-sliders"></i> Ajustes e lista</button>
+              </div>
+            </div>
+            <div class="canvas-scroll" id="previewViewport">
+              <div id="a4PagesContainer"></div>
+            </div>
+          </section>
+
+          <!-- Direita: ajustes e itens -->
+          <aside class="crt-right" id="rightSidebar">
+            <div class="crt-right-head">
+              <h3><i class="fa-solid fa-layer-group" style="color:var(--brand)"></i> Itens</h3>
+              <span class="pill" id="snippetCountBadge">0 item(ns)</span>
+              <button type="button" class="mini" id="btnHideRightSidebar" title="Esconder painel" aria-label="Esconder painel"><i class="fa-solid fa-angles-right"></i></button>
+            </div>
+
+            <div class="adjust">
+              <div>
+                <div class="lbl"><label for="gapInput">Espaço entre recortes</label><output id="gapValue">12px</output></div>
+                <input type="range" id="gapInput" min="0" max="60" value="12">
+              </div>
+              <div>
+                <div class="lbl"><label for="paddingInput">Margem da página</label><output id="paddingValue">40px</output></div>
+                <input type="range" id="paddingInput" min="0" max="120" value="40">
+              </div>
+              <label class="check"><input type="checkbox" id="chkAutoContrast" checked> Deixar o fundo branco</label>
+            </div>
+
+            <div class="snippets" id="snippetsList">
+              <div class="empty-state" id="snippetsEmptyState">
+                <i class="fa-regular fa-images"></i>
+                <b>Nenhum item ainda</b>
+                <span>Os recortes adicionados aparecem aqui. Use as setas para mudar a ordem.</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ---------- RELATÓRIO DIÁRIO ---------- -->
+      <section class="view" id="view-relatorio" data-title="Relatório Diário" hidden>
+        <div class="page">
+          <div class="page-head">
+            <span class="ph-ico"><i class="fa-solid fa-clipboard-list"></i></span>
+            <div>
+              <h2>Relatório Diário de Atividades</h2>
+              <p>Escolha o mês e o ano. A prévia se atualiza sozinha.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="filters">
+              <div class="field">
+                <label for="relMes">Mês</label>
+                <select id="relMes" class="select">
+                  <option value="1">Janeiro</option><option value="2">Fevereiro</option>
+                  <option value="3">Março</option><option value="4">Abril</option>
+                  <option value="5">Maio</option><option value="6">Junho</option>
+                  <option value="7">Julho</option><option value="8">Agosto</option>
+                  <option value="9">Setembro</option><option value="10">Outubro</option>
+                  <option value="11">Novembro</option><option value="12">Dezembro</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="relAno">Ano</label>
+                <select id="relAno" class="select"></select>
+              </div>
+              <div class="actions">
+                <button type="button" class="btn btn-ghost" id="btnRelVer"><i class="fa-regular fa-eye"></i> Ver prévia</button>
+                <button type="button" class="btn btn-ok btn-lg" id="btnRelPDF"><i class="fa-solid fa-file-pdf"></i> Baixar PDF A4</button>
+              </div>
+            </div>
+            <div class="notice" style="margin-top:1.2rem">
+              <i class="fa-solid fa-circle-info"></i>
+              <span>O documento terá uma capa e duas fichas por página A4. Sábados e domingos não são incluídos.</span>
+            </div>
+          </div>
+
+          <div class="preview-head" id="relPreviewHead">
+            <h3>Prévia do documento</h3>
+            <span class="pill" id="relPageCount">Preparando relatório...</span>
+          </div>
+          <div class="preview-pages" id="relPreview" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ---------- SUMÁRIOS ---------- -->
+      <section class="view" id="view-sumarios" data-title="Sumário de Portarias" hidden>
+        <div class="page">
+          <div class="page-head">
+            <span class="ph-ico"><i class="fa-solid fa-list-ol"></i></span>
+            <div>
+              <h2>Sumário de Portarias</h2>
+              <p>Cadastre as portarias à esquerda e confira a lista à direita.</p>
+            </div>
+          </div>
+
+          <div class="sum-layout">
+            <!-- Formulário -->
+            <form class="card" id="sumForm" autocomplete="off">
+              <h3 id="sumFormTitle"><i class="fa-solid fa-pen-to-square" style="color:var(--brand)"></i> Nova portaria</h3>
+
+              <div class="notice edit-banner hidden" id="sumEditBanner">
+                <i class="fa-solid fa-pen"></i>
+                <span>Você está <b>editando</b> um item. Altere os dados e clique em "Salvar alterações".</span>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="sumNumero">Número</label>
+                  <input class="input" type="text" id="sumNumero" placeholder="Ex: 01" inputmode="numeric" required>
+                </div>
+                <div class="field">
+                  <label for="sumAno">Ano</label>
+                  <input class="input" type="text" id="sumAno" placeholder="Ex: 2026" inputmode="numeric" required>
+                </div>
+                <div class="field">
+                  <label for="sumSetorPrincipal">Setor principal</label>
+                  <input class="input" type="text" id="sumSetorPrincipal" list="sumSetoresP" placeholder="Escolha ou digite">
+                  <datalist id="sumSetoresP"><option value="DAF"></option><option value="DG"></option><option value="DS"></option></datalist>
+                </div>
+                <div class="field">
+                  <label for="sumMes">Mês do sumário</label>
+                  <select class="select" id="sumMes">
+                    <option value="01">Janeiro</option><option value="02">Fevereiro</option>
+                    <option value="03">Março</option><option value="04">Abril</option>
+                    <option value="05">Maio</option><option value="06">Junho</option>
+                    <option value="07">Julho</option><option value="08">Agosto</option>
+                    <option value="09">Setembro</option><option value="10">Outubro</option>
+                    <option value="11">Novembro</option><option value="12">Dezembro</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="sumSetorSecundario">Setor secundário <small style="font-weight:400;color:var(--ink-soft)">(opcional)</small></label>
+                  <input class="input" type="text" id="sumSetorSecundario" list="sumSetoresS" placeholder="Escolha ou digite">
+                  <datalist id="sumSetoresS"><option value="PROJUR"></option><option value="CDRH"></option><option value="CGP"></option><option value="DRH"></option></datalist>
+                </div>
+                <div class="field full">
+                  <label for="sumDescricao">Nome / descrição</label>
+                  <input class="input" type="text" id="sumDescricao" list="sumDescricoes" placeholder="Digite a descrição da portaria..." required>
+                  <datalist id="sumDescricoes"></datalist>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg" id="sumBtnAdd"><i class="fa-solid fa-plus"></i> Adicionar</button>
+                <button type="button" class="btn btn-ghost hidden" id="sumBtnCancel"><i class="fa-solid fa-xmark"></i> Cancelar edição</button>
+              </div>
+            </form>
+
+            <!-- Lista e PDF -->
+            <div class="card">
+              <div class="row-between" style="margin-bottom:.9rem">
+                <h3 style="margin:0"><i class="fa-regular fa-rectangle-list" style="color:var(--brand)"></i> Pré-visualização</h3>
+                <span class="pill" id="sumCount">0 portarias</span>
+              </div>
+              <div class="sum-list" id="sumContent"></div>
+              <div class="sum-foot">
+                <button type="button" class="btn btn-danger btn-sm" id="sumBtnClear"><i class="fa-solid fa-trash-can"></i> Remover tudo</button>
+                <button type="button" class="btn btn-ok btn-lg" id="sumBtnPDF"><i class="fa-solid fa-file-pdf"></i> Baixar PDF</button>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-
-      <!-- Interactive Crop Viewport -->
-      <div class="flex-1 relative overflow-auto bg-slate-900/10 dark:bg-slate-950/40 p-4 flex justify-center items-start min-h-[250px]" id="cropViewportContainer" tabindex="0">
-        <div id="cropWrapper" class="relative inline-block select-none cursor-crosshair shadow-md">
-          <img id="sourceImage" alt="Documento de origem" class="max-w-none block pointer-events-none" style="display:none;">
-          <div id="cropOverlay" class="crop-selection-box hidden" aria-hidden="true"></div>
-        </div>
-        <div id="cropEmptyState" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-slate-400">
-          <i class="fa-solid fa-hand-pointer text-3xl mb-2 text-brand-500 animate-bounce" aria-hidden="true"></i>
-          <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">Passo 2: Selecione uma área na imagem</p>
-          <p class="text-[11px] text-slate-500 mt-1">Clique e arraste o mouse sobre o texto ou imagem que deseja recortar.</p>
-        </div>
-      </div>
-
-      <!-- Crop Control Panel -->
-      <div class="p-3 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 flex flex-col space-y-2 shrink-0 z-10">
-        <div class="flex items-center justify-between text-xs px-1">
-          <span class="text-slate-500 font-mono text-[11px]" id="selectionDimensions">Área selecionada: 0 x 0 px</span>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btnSetHeader" disabled class="px-3 py-2.5 text-xs font-bold text-amber-900 dark:text-amber-200 bg-amber-100 dark:bg-amber-900/50 hover:bg-amber-200 dark:hover:bg-amber-900 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg shadow-sm transition flex items-center justify-center space-x-1.5" title="Adicionar como Cabeçalho">
-            <i class="fa-solid fa-heading text-amber-600 dark:text-amber-400"></i>
-            <span>Adicionar Cabeçalho</span>
-          </button>
-          <button id="btnAddSnippet" disabled class="px-3 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg shadow-sm transition flex items-center justify-center space-x-1.5" title="Adicionar como Recorte normal">
-            <i class="fa-solid fa-scissors"></i>
-            <span>Adicionar Recorte</span>
-          </button>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Resizer Handle -->
-    <div id="leftResizer" class="resizer-x bg-slate-200 dark:bg-slate-700 hover:bg-brand-500 flex items-center justify-center transition-colors z-20" role="separator">
-      <div class="text-[10px] text-slate-400 hover:text-white pointer-events-none">
-        <i class="fa-solid fa-left-right"></i>
-      </div>
-    </div>
-
-    <!-- Center Workspace: Assembly Layout Preview Canvas -->
-    <main class="flex-1 flex flex-col overflow-hidden bg-slate-200 dark:bg-slate-950 relative">
-      
-      <!-- Workspace Toolbar -->
-      <div class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-2.5 flex items-center justify-between shrink-0 shadow-sm">
-        <div class="flex items-center space-x-4">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Passo 3: Visualização do Documento A4</span>
-          
-          <!-- Column Mode Switcher -->
-          <div class="flex items-center space-x-1 bg-slate-100 dark:bg-slate-700 p-0.5 rounded-lg border border-slate-200 dark:border-slate-600">
-            <button id="btnCols1" class="px-3 py-1 text-xs font-semibold rounded-md transition text-slate-600 dark:text-slate-300 hover:text-slate-900" data-cols="1">
-              <i class="fa-solid fa-square-full mr-1"></i> 1 Coluna
-            </button>
-            <button id="btnCols2" class="px-3 py-1 text-xs font-semibold rounded-md transition bg-white dark:bg-slate-600 text-brand-600 dark:text-slate-100 shadow-sm" data-cols="2">
-              <i class="fa-solid fa-columns mr-1"></i> 2 Colunas
-            </button>
-          </div>
-        </div>
-
-        <div class="flex items-center space-x-3">
-          <button id="btnShowRightSidebar" class="hidden px-3 py-1.5 text-xs font-semibold bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-200 rounded-lg border border-slate-300 dark:border-slate-600 transition flex items-center space-x-1.5">
-            <i class="fa-solid fa-sliders text-brand-500"></i>
-            <span>Ajustes & Ordem</span>
-          </button>
-
-          <!-- Canvas Zoom -->
-          <div class="flex items-center space-x-1.5 text-slate-600 dark:text-slate-300 border-l border-slate-200 dark:border-slate-700 pl-3">
-            <button id="btnCanvasZoomOut" class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded text-xs transition" title="Reduzir Zoom"><i class="fa-solid fa-minus"></i></button>
-            <span id="canvasZoomLabel" class="text-xs font-mono min-w-[35px] text-center font-bold">100%</span>
-            <button id="btnCanvasZoomIn" class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded text-xs transition" title="Aumentar Zoom"><i class="fa-solid fa-plus"></i></button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Preview Canvas Scroll Container -->
-      <div class="flex-1 overflow-auto p-8 flex flex-col items-center space-y-8 canvas-grid" id="previewViewport">
-        <div id="a4PagesContainer" class="flex flex-col items-center space-y-8"></div>
-      </div>
+      </section>
 
     </main>
-
-    <!-- Right Sidebar: Snippet Management & Adjustments -->
-    <aside id="rightSidebar" class="w-80 bg-white dark:bg-slate-800 border-l border-slate-200 dark:border-slate-700 flex flex-col shrink-0 z-10 transition-all duration-300">
-      
-      <div class="p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
-        <div class="flex items-center space-x-2">
-          <label class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Blocos Adicionados</label>
-          <span id="snippetCountBadge" class="text-[10px] bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-300 px-2 py-0.5 rounded-full font-bold">0 itens</span>
-        </div>
-
-        <button id="btnHideRightSidebar" class="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-400 hover:text-slate-600 transition">
-          <i class="fa-solid fa-chevron-right text-xs"></i>
-        </button>
-      </div>
-
-      <!-- Fine Adjustment Controls -->
-      <div class="p-4 border-b border-slate-200 dark:border-slate-700 space-y-3 bg-white dark:bg-slate-800">
-        <p class="text-xs font-bold text-slate-700 dark:text-slate-300">Ajustar Espaçamentos</p>
-        
-        <div>
-          <div class="flex justify-between text-xs text-slate-500 mb-1 font-medium">
-            <label for="gapInput">Espaço entre blocos</label>
-            <span id="gapValue" class="font-mono font-bold">12px</span>
-          </div>
-          <input type="range" id="gapInput" min="0" max="50" value="12" class="w-full accent-brand-600 cursor-pointer">
-        </div>
-
-        <div>
-          <div class="flex justify-between text-xs text-slate-500 mb-1 font-medium">
-            <label for="paddingInput">Margem da página</label>
-            <span id="paddingValue" class="font-mono font-bold">24px</span>
-          </div>
-          <input type="range" id="paddingInput" min="0" max="80" value="24" class="w-full accent-brand-600 cursor-pointer">
-        </div>
-
-        <div class="pt-1">
-          <label class="flex items-center text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
-            <input type="checkbox" id="chkAutoContrast" checked class="rounded border-slate-300 text-brand-600 focus:ring-brand-500 mr-2 w-4 h-4">
-            <span>Fundo branco puro automático</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Snippets & Elements List -->
-      <div id="snippetsList" class="flex-1 overflow-auto p-4 space-y-3" role="list">
-        <div id="snippetsEmptyState" class="text-center py-12 text-slate-400">
-          <i class="fa-solid fa-layer-group text-3xl mb-2 text-slate-300 dark:text-slate-600" aria-hidden="true"></i>
-          <p class="text-xs font-semibold">Nenhum recorte adicionado.</p>
-          <p class="text-[11px] text-slate-400 mt-1">Faça recortes à esquerda para gerenciar a ordem aqui.</p>
-        </div>
-      </div>
-
-    </aside>
-
   </div>
 
-  <canvas id="exportCanvas" class="hidden"></canvas>
-
-  <!-- Notification Toast -->
-  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs px-4 py-3 rounded-xl shadow-2xl transform translate-y-10 opacity-0 transition-all duration-300 z-50 flex items-center space-x-2.5 border border-slate-700">
-    <i class="fa-solid fa-circle-check text-emerald-400 text-base" id="toastIcon"></i>
-    <span id="toastMessage" class="font-medium">Notificação</span>
+  <!-- Aviso rápido (toast) -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <i class="fa-solid fa-circle-check" id="toastIcon"></i>
+    <span id="toastMessage"></span>
   </div>
 
+  <!-- Janela de sucesso (Sumários) -->
+  <div class="modal-overlay" id="successModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <img id="modalGif" src="" alt="" class="modal-gif" style="display:none">
+      <div class="modal-ico"><i class="fa-solid fa-circle-check"></i></div>
+      <h3 id="modalTitle">PDF gerado com sucesso! 🎉</h3>
+      <p id="modalText"></p>
+      <div class="btns"><button type="button" class="btn btn-primary btn-lg" id="modalClose">Fechar</button></div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/criador.js"></script>
+  <script src="js/relatorio.js"></script>
+  <script src="js/sumarios.js"></script>
 </body>
 </html>
